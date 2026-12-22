@@ -1,0 +1,37 @@
+---
+# ID will be automatically generted by Wazuh
+id: ""
+name: "decoder/watchguard-configd/0"
+enabled: true
+metadata:
+  title: "WatchGuard configuration changes (configd)"
+  author: "Benjamin Vipperman"
+  description: "Admin config changes: management-user CRUD plus general config modifications"
+  supports: []
+  date: ""
+  modified: ""
+parents:
+- "decoder/watchguard-root/0"
+check:
+- event.original: "regex_match(\"configd[[][0-9]+[]]\")"
+normalize:
+- map:
+  - event.dataset: "watchguard-configd"
+  - event.category: "array_append(configuration)"
+  - _tmp.code: "regex_extract($event.original, \"msg_id=\\\"([^\\\"]+)\\\"\")"
+  - _tmp.actor: "regex_extract($event.original, \"Management user ([^ ]+) from\")"
+  - _tmp.srcip: "regex_extract($event.original, \"from ((?:[0-9]{1,3}[.]){3}[0-9]{1,3})\"\
+      )"
+  - _tmp.op: "regex_extract($event.original, \" (added|modified|deleted|removed) management\
+      \ user\")"
+  - _tmp.op_target: "regex_extract($event.original, \"management user ([^ ]+) at\"\
+      )"
+  - _tmp.rest: "regex_extract($event.original, \"from (?:[0-9]{1,3}[.]){3}[0-9]{1,3}\
+      \ (.*)$\")"
+  - event.code: "$_tmp.code"
+- map:
+  - user.name: "$_tmp.actor"
+  - source.ip: "$_tmp.srcip"
+  - user.target.name: "$_tmp.op_target"
+  - message: "$_tmp.rest"
+  - event.action: "$_tmp.op"

@@ -1,0 +1,28 @@
+---
+# Id for rules are automatically made when the rule is created
+id:
+logsource:
+  product: watchguard
+tags: []
+falsepositives: []
+level: high
+status: experimental
+enabled: true
+detection:
+  sel_fw:
+    event.dataset: watchguard-firewall
+  sel_alarm:
+    event.code:
+      - 3000-0166
+      - 3000-0168
+      - 3000-0169
+  condition: sel_fw and sel_alarm
+metadata:
+  title: 'WatchGuard VPN/IKE: attack or policy-alarm event {{event.code}}'
+  author: Benjamin Vipperman
+  description: 'Groups: attacks.'
+  references:
+    - 'https://www.watchguard.com/help/docs/fireware/12/en-US/log_catalog/Log-Catalog_v12_6.pdf'
+  documentation: ''
+  supports:
+    - Wazuh 5.*

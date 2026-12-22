@@ -1,0 +1,26 @@
+---
+id:
+logsource:
+  product: watchguard
+tags: []
+falsepositives: []
+level: informational
+status: experimental
+enabled: true
+detection:
+  sel_px:
+    event.dataset: watchguard-proxy
+  condition: sel_px and sel_blocked
+  sel_blocked:
+    event.outcome: failure
+metadata:
+  title: >-
+    WatchGuard proxy: traffic blocked {{source.ip}} -> {{destination.ip}}
+    ({{network.transport}})
+  author: Benjamin Vipperman
+  description: 'Any rejected auth attempt on the firewall'
+  references:
+    - ''
+  documentation: ''
+  supports:
+    - Wazuh 5.*

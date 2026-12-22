@@ -1,0 +1,33 @@
+---
+# ID will be automatically generted by Wazuh
+id: ""
+name: "decoder/watchguard-iked/0"
+enabled: true
+metadata:
+  title: "WatchGuard Firebox IKE daemon events (0207-xxxx)"
+  author: "Benjamin Vipperman"
+  description: "WatchGuard Iked VPN log decoder."
+  supports: []
+  date: ""
+  modified: ""
+parents:
+- "decoder/watchguard-root/0"
+check:
+- event.original: "regex_match(\"iked[[][0-9]+[]]\")"
+normalize:
+- map:
+  - event.dataset: "watchguard-iked"
+  - event.category: "array_append(network)"
+  - _tmp.code: "regex_extract($event.original, \"msg_id=\\\"([^\\\"]+)\\\"\")"
+  - _tmp.srcip: "regex_extract($event.original, \"[(]((?:[0-9]{1,3}[.]){3}[0-9]{1,3})[<]\"\
+      )"
+  - _tmp.dstip: "regex_extract($event.original, \"[<][-][>]((?:[0-9]{1,3}[.]){3}[0-9]{1,3})\"\
+      )"
+  - _tmp.conn: "regex_extract($event.original, \"[)][..]([^\\\"]+)\\\"\")"
+  - _tmp.tail: "regex_extract($event.original, \" (.*)$\")"
+  - event.code: "$_tmp.code"
+- map:
+  - source.ip: "$_tmp.srcip"
+  - destination.ip: "$_tmp.dstip"
+  - rule.name: "$_tmp.conn"
+  - message: "$_tmp.tail"

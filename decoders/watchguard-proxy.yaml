@@ -1,0 +1,76 @@
+---
+# ID will be automatically generted by Wazuh
+id: ""
+name: "decoder/watchguard-proxy/0"
+enabled: true
+metadata:
+  title: "WatchGuard Firebox proxy traffic"
+  author: "Benjamin Vipperman"
+  description: "Covers https-proxy and http-proxy logs."
+  supports: []
+  date: "2026-12-17T19:29:40Z"
+  modified: "2026-12-17T20:42:11Z"
+parents:
+- "decoder/watchguard-root/0"
+check:
+- event.original: "regex_match(\"proxy[[][0-9]+[]]\")"
+normalize:
+- map:
+  - event.dataset: "watchguard-proxy"
+  - event.category: "array_append(network)"
+  - _tmp.code: "regex_extract($event.original, \"msg_id=\\\"([^\\\"]+)\\\"\")"
+  - _tmp.action: "regex_extract($event.original, \"msg_id=\\\"[^\\\"]+\\\" ([A-Za-z]+)\"\
+      )"
+  - _tmp.policy: "regex_extract($event.original, \"[(]([^)]+)[)]$\")"
+
+  # These follow the same rules as mentioned in watchguard-firewall
+  - _tmp.if_in: "regex_extract($event.original, \"msg_id=\\\"[^\\\"]+\\\" [A-Za-z]+\
+      \ ()\
+      \ \")"
+  - _tmp.if_out: "regex_extract($event.original, \"msg_id=\\\"[^\\\"]+\\\" [A-Za-z]+\
+      \ (?:) () \")"
+
+
+  - _tmp.protocol: "regex_extract($event.original, \"([a-z]+) (?:(?:[0-9]{1,3}[.]){3}[0-9]{1,3})\"\
+      )"
+  - _tmp.srcip: "regex_extract($event.original, \"((?:[0-9]{1,3}[.]){3}[0-9]{1,3})\"\
+      )"
+  - _tmp.dstip: "regex_extract($event.original, \"(?:(?:[0-9]{1,3}[.]){3}[0-9]{1,3})\
+      \ ((?:[0-9]{1,3}[.]){3}[0-9]{1,3})\")"
+  - _tmp.srcport: "regex_extract($event.original, \"(?:(?:[0-9]{1,3}[.]){3}[0-9]{1,3})\
+      \ ([0-9]+) [0-9]+\")"
+  - _tmp.dstport: "regex_extract($event.original, \"(?:(?:[0-9]{1,3}[.]){3}[0-9]{1,3}\
+      \ [0-9]+) ([0-9]+)\")"
+  - _tmp.tail: "regex_extract($event.original, \"(?:(?:[0-9]{1,3}[.]){3}[0-9]{1,3}\
+      \ [0-9]+ [0-9]+) (.*)$\")"
+  - _tmp.enforce: "regex_extract($event.original, \" action=\\\"([^\\\"]+)\\\"\")"
+  - _tmp.dstname: "regex_extract($event.original, \"dstname=\\\"([^\\\"]+)\\\"\")"
+  - _tmp.sni: "regex_extract($event.original, \"sni=\\\"([^\\\"]+)\\\"\")"
+  - _tmp.arg: "regex_extract($event.original, \" arg=\\\"([^\\\"]+)\\\"\")"
+- map:
+  - event.code: "$_tmp.code"
+  - source.ip: "$_tmp.srcip"
+  - destination.ip: "$_tmp.dstip"
+  - source.port: "parse_long($_tmp.srcport)"
+  - destination.port: "parse_long($_tmp.dstport)"
+  - network.transport: "lowercase($_tmp.protocol)"
+  - message: "$_tmp.tail"
+  - event.action: "$_tmp.enforce"
+  - destination.domain: "$_tmp.dstname"
+  - destination.domain: "$_tmp.sni"
+  - url.original: "$_tmp.arg"
+  - rule.name: "$_tmp.policy"
+  - observer.ingress.interface.name: "$_tmp.if_in"
+  - observer.egress.interface.name: "$_tmp.if_out"
+- check:
+  - _tmp.action: "Allow"
+  map:
+  - event.outcome: "success"
+- check:
+  - _tmp.action: "Deny"
+  map:
+  - event.outcome: "failure"
+- check:
+  - _tmp.action: "Drop"
+  map:
+  - event.outcome: "failure"

@@ -1,0 +1,31 @@
+---
+id:
+logsource:
+  product: watchguard
+tags: []
+falsepositives:
+  - >-
+    Legitimate traffic from newly opened remote offices or VPN concentrators
+    abroad.
+level: low
+status: experimental
+enabled: true
+detection:
+  condition: sel_fw and sel_has_geo and not 1 of sel_allowed*
+  sel_has_geo:
+    source.geo.country_iso_code: '*'
+  sel_allowed_1:
+    source.geo.country_iso_code: USA
+  sel_fw:
+    event.dataset: watchguard-firewall
+metadata:
+  title: >-
+    WatchGuard: connection from non-local geo {{source.geo.country_iso_code}}
+    {{source.ip}} -> {{destination.ip}}
+  author: Benjamin Vipperman
+  description: 'Allowed-country list: USA'
+  references:
+    - ''
+  documentation: ''
+  supports:
+    - Wazuh 5.*

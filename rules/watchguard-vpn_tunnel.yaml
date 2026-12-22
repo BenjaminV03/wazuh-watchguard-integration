@@ -1,0 +1,24 @@
+---
+id:
+logsource:
+  product: watchguard
+tags: []
+falsepositives: []
+level: informational
+status: experimental
+enabled: true
+detection:
+  condition: sel_ike and sel_code
+  sel_code:
+    event.code: 0207-0001
+  sel_ike:
+    event.dataset: watchguard-iked
+metadata:
+  title: 'WatchGuard VPN: tunnel established'
+  author: Benjamin Vipperman
+  description: 'Groups: vpn.'
+  references:
+    - 'https://www.watchguard.com/help/docs/fireware/12/en-US/log_catalog/Log-Catalog_v12_6.pdf'
+  documentation: ''
+  supports:
+    - Wazuh 5.*

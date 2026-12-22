@@ -1,0 +1,26 @@
+---
+id:
+logsource:
+  product: watchguard
+tags: []
+falsepositives: []
+level: low
+status: experimental
+enabled: true
+detection:
+  condition: sel_sd and sel_mgmt and sel_out
+  sel_mgmt:
+    user.roles: Management user
+  sel_sd:
+    event.dataset: watchguard-sessiond
+  sel_out:
+    event.action: logged_out
+metadata:
+  title: 'WatchGuard: management user {{user.name}} logged OUT from {{source.ip}}'
+  author: Benjamin Vipperman
+  description: Management user logged out
+  references:
+    - ''
+  documentation: ''
+  supports:
+    - Wazuh 5.*

@@ -1,0 +1,41 @@
+---
+# ID will be automatically generted by Wazuh
+id: ""
+name: "decoder/watchguard-admd/0"
+enabled: true
+metadata:
+  title: "WatchGuard Firebox admd authentication attempts"
+  author: "Benjamin Vipperman"
+  description: "Decoder for admd syslogs from WatchGuard Firewalls"
+  supports: []
+  date: ""
+  modified: ""
+parents:
+- "decoder/watchguard-root/0"
+check:
+- event.original: "regex_match(\"admd[[][0-9]+[]]\")"
+normalize:
+- map:
+  - event.dataset: "watchguard-admd"
+  - _tmp.code: "regex_extract($event.original, \"msg_id=\\\"([^\\\"]+)\\\"\")"
+  - _tmp.authtype: "regex_extract($event.original, \"Authentication of ([A-Za-z]+)\
+      \ user\")"
+  - _tmp.user: "regex_extract($event.original, \"user [[]([^]]+)\")"
+  - _tmp.srcip: "regex_extract($event.original, \"from ((?:[0-9]{1,3}[.]){3}[0-9]{1,3})\"\
+      )"
+  - _tmp.result: "regex_extract($event.original, \"was ([A-Za-z]+)\")"
+- map:
+  - event.code: "$_tmp.code"
+  - user.name: "$_tmp.user"
+  - source.ip: "$_tmp.srcip"
+  - event.outcome: "unknown"
+- check:
+  - _tmp.result: "accepted"
+  map:
+  - event.outcome: "success"
+  - event.action: "logged_in"
+- check:
+  - _tmp.result: "rejected"
+  map:
+  - event.outcome: "failure"
+  - event.action: "login_rejected"

@@ -1,0 +1,32 @@
+---
+id:
+logsource:
+  product: watchguard
+tags:
+  - attack.t1098
+  - attack.t1562
+falsepositives:
+  - >-
+    Documented change windows; consider a low-level informational twin rule if
+    volume is high.
+level: high
+status: experimental
+enabled: true
+detection:
+  sel_cfgd:
+    event.dataset: watchguard-configd
+  sel_alarm:
+    event.code:
+      - 0101-0001
+  condition: sel_cfgd and sel_alarm
+metadata:
+  title: 'WatchGuard: CONFIGURATION CHANGE by {{user.name}} from {{source.ip}}'
+  author: Benjamin Vipperman
+  description: >-
+    Any configd change event - user CRUD, policy edits, aliases, or any other
+    config modification.
+  references:
+    - 'https://www.watchguard.com/help/docs/fireware/12/en-US/log_catalog/Log-Catalog_v12_6.pdf'
+  documentation: ''
+  supports:
+    - Wazuh 5.*

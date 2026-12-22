@@ -1,0 +1,26 @@
+---
+id:
+logsource:
+  product: watchguard
+tags:
+  - attack.t1078
+falsepositives:
+  - Scheduled admin maintenance windows.
+level: low
+status: experimental
+enabled: true
+detection:
+  condition: sel_rej and sel_act
+  sel_rej:
+    event.dataset|startswith: watchguard-
+  sel_act:
+    event.action: logged_in
+metadata:
+  title: 'WatchGuard: management user {{user.name}} logged IN from {{source.ip}}'
+  author: Benjamin Vipperman
+  description: User Logged In
+  references:
+    - ''
+  documentation: ''
+  supports:
+    - Wazuh 5.*

@@ -1,0 +1,62 @@
+---
+# ID will be automatically generted by Wazuh
+id: ""
+name: "decoder/watchguard-sessiond/0"
+enabled: true
+metadata:
+  title: "WatchGuard management session events (sessiond)"
+  author: "Benjamin Vipperman"
+  description: "Login/logout/rejected logins."
+  supports: []
+  date: ""
+  modified: ""
+parents:
+- "decoder/watchguard-root/0"
+check:
+- event.original: "regex_match(\"sessiond[[][0-9]+[]]\")"
+normalize:
+- map:
+  - event.dataset: "watchguard-sessiond"
+  - event.category: "array_append(authentication)"
+  - _tmp.code: "regex_extract($event.original, \"msg_id=\\\"([^\\\"]+)\\\"\")"
+  - _tmp.usertype: "regex_extract($event.original, \"((?:Management|SSL VPN|IKEv2\
+      \ VPN|MVPN) user)\")"
+  - _tmp.user: "regex_extract($event.original, \"(?:Management|SSL VPN|IKEv2 VPN|MVPN)\
+      \ user ([^ ]+) from\")"
+  - _tmp.srcip: "regex_extract($event.original, \"from ((?:[0-9]{1,3}[.]){3}[0-9]{1,3})\"\
+      )"
+  - _tmp.vip: "regex_extract($event.original, \"assigned virtual IP is ((?:[0-9]{1,3}[.]){3}[0-9]{1,3})\"\
+      )"
+  - _tmp.action: "regex_extract($event.original, \"(logged (?:in|out)|log in attempt\
+      \ was rejected)\")"
+  - _tmp.reason: "regex_extract($event.original, \"rejected [-] (.*)$\")"
+  - event.code: "$_tmp.code"
+- map:
+  - user.name: "$_tmp.user"
+  - user.roles: "array_append($_tmp.usertype)"
+  - source.ip: "$_tmp.srcip"
+  - destination.ip: "$_tmp.vip"
+  - message: "$_tmp.reason"
+- check:
+  - _tmp.usertype: "Management user"
+  - _tmp.action: "logged in"
+  map:
+  - event.action: "logged_in"
+  - event.outcome: "success"
+- check:
+  - _tmp.usertype: "Management user"
+  - _tmp.action: "logged out"
+  map:
+  - event.action: "logged_out"
+  - event.outcome: "success"
+- check:
+  - _tmp.usertype: "Management user"
+  - _tmp.action: "log in attempt was rejected"
+  map:
+  - event.action: "login_rejected"
+  - event.outcome: "failure"
+- check:
+  - _tmp.action: "logged in"
+  map:
+  - event.action: "logged_in"
+  - event.outcome: "success"

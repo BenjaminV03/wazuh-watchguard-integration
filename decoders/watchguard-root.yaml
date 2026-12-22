@@ -1,0 +1,20 @@
+---
+# ID will be automatically generted by Wazuh
+id: ""
+name: "decoder/watchguard-root/0"
+enabled: true
+metadata:
+  title: "WatchGuard Firebox root decoder"
+  author: "Benjamin Vipperman"
+  description: "Common root for the WatchGuard Firebox decoder family."
+  supports: []
+  date: ""
+  modified: ""
+parents: []
+check:
+- event.original: "regex_match(\"(msg_id=\\\"|iked[[]|sessiond[[])\")"
+normalize:
+- map:
+  - event.kind: "event"
+  - event.provider: "watchguard-firebox"
+  - event.dataset: "watchguard-unclassified"

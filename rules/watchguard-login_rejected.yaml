@@ -1,0 +1,25 @@
+---
+id:
+logsource:
+  product: watchguard
+tags:
+  - attack.t1110
+falsepositives: []
+level: medium
+status: experimental
+enabled: true
+detection:
+  condition: sel_rej and sel_act
+  sel_rej:
+    event.dataset|startswith: watchguard-
+  sel_act:
+    event.action: login_rejected
+metadata:
+  title: 'WatchGuard: authentication REJECTED for {{user.name}} from {{source.ip}}'
+  author: Benjamin Vipperman
+  description: Firebox admd rejected an authentication attempt.
+  references:
+    - ''
+  documentation: ''
+  supports:
+    - Wazuh 5.*
